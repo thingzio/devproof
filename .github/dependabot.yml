@@ -1,8 +1,14 @@
 version: 2
 
 updates:
+  # The external-resolver fixture is a separate module that replaces devproof
+  # with the working tree, so it must carry the same versions as the root
+  # go.mod. Listing it here makes every bump update both in the same PR;
+  # without it, each bump leaves the fixture stale and its build test fails.
   - package-ecosystem: gomod
-    directory: /
+    directories:
+      - /
+      - /internal/repo/testdata/external-resolver
     schedule:
       interval: weekly
     open-pull-requests-limit: 10

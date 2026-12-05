@@ -3,7 +3,7 @@
 // ignores it entirely.
 module example.com/external-resolver
 
-go 1.27.2
+go 1.27.4
 
 require github.com/thingzio/devproof v0.0.0
 
