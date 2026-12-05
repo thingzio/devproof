@@ -204,13 +204,7 @@ vet: ## Run go vet
 # A permanently-red `make vuln` is worse than no scan at all, because it
 # trains everyone to ignore the one signal that matters. Reviewing this list
 # is part of reviewing a dependency bump.
-#
-#   GO-2026-5932  golang.org/x/crypto/openpgp is unmaintained, with no fixed
-#                 version. It arrives through sigstore-go's signing package
-#                 and every reported trace is a package init; DevProof calls
-#                 no OpenPGP code and handles no OpenPGP material. It leaves
-#                 when sigstore-go drops the dependency.
-VULN_ALLOWLIST := GO-2026-5932
+VULN_ALLOWLIST :=
 
 # When each acceptance stops being accepted.
 #
@@ -223,9 +217,11 @@ VULN_ALLOWLIST_REVIEW := 2026-12-01
 
 .PHONY: vuln
 vuln: $(GOVULNCHECK_STAMP) ## Scan for known vulnerabilities
-	@echo "accepted, unfixable findings: $(VULN_ALLOWLIST) (review by $(VULN_ALLOWLIST_REVIEW))"
+	@if [ -n "$(strip $(VULN_ALLOWLIST))" ]; then \
+	  echo "accepted, unfixable findings: $(VULN_ALLOWLIST) (review by $(VULN_ALLOWLIST_REVIEW))"; \
+	fi
 	@today="$$(date -u +%Y-%m-%d)"; \
-	  if [ "$$today" \> "$(VULN_ALLOWLIST_REVIEW)" ]; then \
+	  if [ -n "$(strip $(VULN_ALLOWLIST))" ] && [ "$$today" \> "$(VULN_ALLOWLIST_REVIEW)" ]; then \
 	    echo "the vulnerability allowlist expired on $(VULN_ALLOWLIST_REVIEW);"; \
 	    echo "re-read each accepted finding, then remove it or move the date"; \
 	    exit 1; \
